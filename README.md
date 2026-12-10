@@ -94,6 +94,10 @@ agentic-search-rl-github/
 ├── docs/
 │   ├── CLOUD_GUIDE.md              # Cloud GPU setup & troubleshooting guide
 │   └── EXPERIMENT_REPORT.md        # Detailed ablation & engineering analysis
+├── results/
+│   ├── grpo_metrics.jsonl          # Per-step GRPO training metrics (400 steps)
+│   ├── dapo_metrics.jsonl          # Per-step DAPO+LATA training metrics (200 steps)
+│   └── eval_summary.txt            # Fixed dev-set Pass@4 evaluation summary
 ├── scripts/
 │   ├── prepare_hotpotqa.py         # HotpotQA downloader & SFT/corpus builder
 │   ├── train_sft.py                # Stage 1 SFT entry point
@@ -148,8 +152,10 @@ USE_HUB_KERNELS=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
 torchrun --nproc_per_node=4 scripts/train_rl.py --config configs/rl_dapo_ablation.yaml
 
 # Stage 3: Evaluate on Fixed Dev Set (Pass@4)
-python scripts/evaluate.py --config configs/rl_dapo_ablation.yaml --k 4 --adapter outputs/rl_dapo_ablation/checkpoint-200/adapter
+python scripts/evaluate.py --config configs/rl_dapo_ablation.yaml --k 4 --adapter outputs/rl_dapo_hotpot/checkpoint-200/adapter
 ```
+
+> **Note**: Full per-step training logs (`results/grpo_metrics.jsonl`, `results/dapo_metrics.jsonl`) and evaluation summaries (`results/eval_summary.txt`) are included in [`results/`](results/). Trained LoRA adapters (`sft_qwen`, `rl_grpo_baseline/checkpoint-400`, `rl_dapo_hotpot/checkpoint-200`) are stored under `outputs/` (ignored by `.gitignore` to keep the git repository lightweight).
 
 ---
 

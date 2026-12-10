@@ -95,6 +95,10 @@ agentic-search-rl-github/
 ├── docs/
 │   ├── CLOUD_GUIDE.md              # 云端 GPU 环境搭建与排坑指南
 │   └── EXPERIMENT_REPORT.md        # 详细消融实验与工程分析报告
+├── results/
+│   ├── grpo_metrics.jsonl          # GRPO 全量逐 Step 训练指标（400 步）
+│   ├── dapo_metrics.jsonl          # DAPO+LATA 全量逐 Step 训练指标（200 步）
+│   └── eval_summary.txt            # 固定验证集 Pass@4 评测汇总结果
 ├── scripts/
 │   ├── prepare_hotpotqa.py         # HotpotQA 数据集与 SFT 轨迹构建脚本
 │   ├── train_sft.py                # Stage 1 SFT 启动脚本
@@ -151,6 +155,8 @@ torchrun --nproc_per_node=4 scripts/train_rl.py --config configs/rl_dapo_ablatio
 # Stage 3: 固定验证集 Pass@4 评测
 python scripts/evaluate.py --config configs/rl_dapo_ablation.yaml --k 4 --adapter outputs/rl_dapo_hotpot/checkpoint-200/adapter
 ```
+
+> **说明**：全量逐 Step 训练曲线日志（`results/grpo_metrics.jsonl`、`results/dapo_metrics.jsonl`）与评测汇总（`results/eval_summary.txt`）已完整收录在 [`results/`](results/) 目录；训练产出的 LoRA 权重（`sft_qwen`、`rl_grpo_baseline/checkpoint-400`、`rl_dapo_hotpot/checkpoint-200`）保存在本地 `outputs/` 目录（已通过 `.gitignore` 忽略二进制大文件，保持 Git 仓库轻量）。
 
 ---
 

@@ -1,0 +1,39 @@
+GRPO_400 steps= 410 avg_reward_all= 0.2374 avg_reward_last20= 0.3022 avg_em_last20= 0.0375 avg_f1_last20= 0.0668 avg_kl_last20= 0.8563 zero_var_last20= 0.65
+DAPO_200 steps= 200 avg_reward_all= 0.2365 avg_reward_last20= 0.2924 avg_em_last20= 0.0719 avg_f1_last20= 0.1332 avg_kl_last20= 0.0391 zero_var_last20= 0.0375
+=== EVAL BASE ===
+{
+  "num_questions": 100,
+  "rollouts_per_question": 4,
+  "em": 0.0475,
+  "token_f1": 0.1189,
+  "format_success_rate": 0.0875,
+  "evidence_support_rate": 0.0,
+  "strict_agent_success_rate": 0.0,
+  "pass@4": 0.13,
+  "avg_tool_calls": 1.59
+}
+=== EVAL GRPO ===
+{
+  "num_questions": 100,
+  "rollouts_per_question": 4,
+  "em": 0.045,
+  "token_f1": 0.1323,
+  "format_success_rate": 0.9825,
+  "evidence_support_rate": 0.0,
+  "strict_agent_success_rate": 0.0,
+  "pass@4": 0.13,
+  "avg_tool_calls": 0.01
+}
+=== EVAL DAPO ===
+{
+  "num_questions": 100,
+  "rollouts_per_question": 4,
+  "em": 0.0725,
+  "token_f1": 0.1753,
+  "format_success_rate": 0.155,
+  "evidence_support_rate": 0.0,
+  "strict_agent_success_rate": 0.0,
+  "pass@4": 0.18,
+  "avg_tool_calls": 0.94
+}
+EVAL_ALL_DONE
