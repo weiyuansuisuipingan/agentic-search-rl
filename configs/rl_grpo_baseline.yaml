@@ -1,0 +1,46 @@
+model:
+  model_name_or_path: "Qwen/Qwen2.5-1.5B-Instruct"
+  use_lora: true
+  lora_r: 16
+  lora_alpha: 32
+  bf16: true
+  gradient_checkpointing: true
+
+env:
+  corpus_path: "data/sample_corpus.jsonl"
+  search_backend: "local"
+  max_turns: 6
+  top_k_search: 3
+  max_concurrency: 8
+
+reward:
+  answer_weight: 1.0
+  format_weight: 0.25
+  evidence_weight: 0.35
+  prm_lite_weight: 0.0
+  duplicate_penalty: 0.15
+  tool_cost_penalty: 0.03
+  overlong_shaping: false
+
+algo:
+  algorithm: "grpo"
+  group_size: 4
+  clip_low: 0.2
+  clip_high: 0.2
+  kl_coef: 0.01
+  dynamic_sampling: false
+  token_level_loss: false
+  lata_length_norm: false
+
+train:
+  seed: 42
+  output_dir: "outputs/rl_grpo_baseline"
+  data_path: "data/sample_qa.jsonl"
+  eval_data_path: "data/sample_qa.jsonl"
+  epochs: 2
+  batch_size: 2
+  grad_accum_steps: 2
+  learning_rate: 1.0e-5
+  save_steps: 20
+  eval_steps: 20
+  log_steps: 1

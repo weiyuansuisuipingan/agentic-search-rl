@@ -1,0 +1,5 @@
+{"question": "Which model family introduced GRPO without a critic value model?", "answer": "DeepSeekMath"}
+{"question": "Name the four techniques proposed in DAPO for long-CoT reasoning.", "answer": "Clip-Higher, Dynamic Sampling, Token-Level Policy Gradient Loss, and Overlong Reward Shaping"}
+{"question": "Which organization developed Qwen2.5?", "answer": "Alibaba Cloud"}
+{"question": "What metric does tau-bench use to measure agent reliability?", "answer": "pass^k"}
+{"question": "Which two benchmarks are standard for multi-hop question answering?", "answer": "HotpotQA and Natural Questions"}

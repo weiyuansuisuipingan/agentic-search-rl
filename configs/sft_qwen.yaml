@@ -1,0 +1,19 @@
+model:
+  model_name_or_path: "Qwen/Qwen2.5-1.5B-Instruct"
+  use_lora: true
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bf16: true
+  gradient_checkpointing: true
+
+train:
+  seed: 42
+  output_dir: "outputs/sft_qwen"
+  data_path: "data/sample_sft.jsonl"
+  epochs: 3
+  batch_size: 2
+  grad_accum_steps: 4
+  learning_rate: 2.0e-5
+  save_steps: 50
+  log_steps: 5
