@@ -51,6 +51,81 @@ flowchart LR
 
 ---
 
+## Visualization & End-to-End I/O Showcase
+
+### 1. Full Training Pipeline (3-Stage Workflow)
+
+```mermaid
+sequenceDiagram
+    participant Data as HotpotQA + BM25 Corpus
+    participant SFT as Stage 1: SFT Warm-up
+    participant Rollout as Batched Turn Rollout
+    participant Env as MultiTurnSearchEnv
+    participant Reward as 5D Verifier + PRM-Lite
+    participant RL as Stage 2: GRPO / DAPO + LATA
+
+    Data->>SFT: 150 multi-turn trajectories (3 epochs)
+    SFT->>RL: Format-aligned policy initialization
+    loop Each RL Step (B × G trajectories)
+        RL->>Rollout: Active prompts (use_cache=True, left-pad)
+        Rollout->>Env: <search> / <visit> (ContextVar + Semaphore)
+        Env-->>Rollout: [Search Results] / [Document Content]
+        Rollout->>Reward: Completed trajectories + <evidence>/<answer>
+        Reward->>RL: 5D + PRM-Lite scores -> Dynamic Sampling + LATA
+        RL->>RL: Render-Twice-Diff mask + Clip-Higher + KL update
+    end
+```
+
+### 2. Concrete Multi-Turn Input / Output Trace
+
+**Input (Prompt)**
+```text
+Question: Which organization developed Qwen2.5?
+```
+
+**Multi-Turn Agent Rollout (`Search -> Visit -> Evidence -> Final`)**
+```text
+[Turn 1 - Assistant | loss_mask=1]
+<think>I should search for Qwen2.5.</think><search>Qwen2.5</search>
+
+[Turn 1 - Tool Observation | loss_mask=0]
+[Search Results]
+- doc_id: wiki_qwen25 | title: Qwen2.5 | snippet: Qwen2.5 is a family of large language models developed by Alibaba Cloud...
+
+[Turn 2 - Assistant | loss_mask=1]
+<think>Let me visit wiki_qwen25 to verify.</think><visit>wiki_qwen25</visit>
+
+[Turn 2 - Tool Observation | loss_mask=0]
+[Document Content]
+[wiki_qwen25] Qwen2.5
+Qwen2.5 is a family of large language models developed by Alibaba Cloud, released in sizes ranging from 0.5B to 72B parameters.
+
+[Turn 3 - Assistant | loss_mask=1]
+<evidence>Qwen2.5 is a family of large language models developed by Alibaba Cloud</evidence><answer>Alibaba Cloud</answer>
+```
+
+**Reward & Optimization Output**
+```json
+{
+  "em": 1.0,
+  "token_f1": 1.0,
+  "format_valid": true,
+  "evidence_supported": true,
+  "prm_lite_reward": 1.0,
+  "total_reward": 1.75,
+  "assistant_tokens_masked_in": 1,
+  "tool_tokens_masked_out": 0
+}
+```
+
+### 3. Training Curves & Evaluation Charts
+
+![Training Curves](assets/training_curves.png)
+
+![Evaluation Comparison](assets/eval_comparison.png)
+
+---
+
 ## Experimental Results & Engineering Achievements (HotpotQA Subset, `Qwen2.5-1.5B-Instruct`)
 
 Evaluated on a fixed 100-question HotpotQA validation split (`Pass@4`, 400 rollouts/model, `1× 24GB GPU`, `4,924` indexed Wikipedia paragraphs):

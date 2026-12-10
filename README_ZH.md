@@ -52,6 +52,81 @@ flowchart LR
 
 ---
 
+## 全流程可视化与输入输出展示
+
+### 1. 三阶段训练全流程
+
+```mermaid
+sequenceDiagram
+    participant Data as HotpotQA + BM25 语料库
+    participant SFT as Stage 1: SFT 冷启动
+    participant Rollout as 批量锁步采样引擎
+    participant Env as 多轮搜索环境
+    participant Reward as 5 维奖励 + PRM-Lite
+    participant RL as Stage 2: GRPO / DAPO + LATA
+
+    Data->>SFT: 150 条多轮轨迹（3 Epochs）
+    SFT->>RL: 对齐工具调用格式的初始策略
+    loop 每个 RL Step (B × G 条轨迹)
+        RL->>Rollout: 活跃轨迹上下文（use_cache=True，左填充）
+        Rollout->>Env: <search> / <visit>（ContextVar + Semaphore）
+        Env-->>Rollout: [Search Results] / [Document Content]
+        Rollout->>Reward: 完整轨迹 + <evidence>/<answer>
+        Reward->>RL: 5 维 + PRM-Lite 评分 -> Dynamic Sampling + LATA
+        RL->>RL: Render-Twice-Diff 掩码 + Clip-Higher + KL 更新
+    end
+```
+
+### 2. 端到端多轮交互输入 / 输出示例
+
+**输入（Question）**
+```text
+Question: Which organization developed Qwen2.5?
+```
+
+**多轮交互轨迹（`Search -> Visit -> Evidence -> Final`）**
+```text
+[Turn 1 - Assistant | loss_mask=1]
+<think>I should search for Qwen2.5.</think><search>Qwen2.5</search>
+
+[Turn 1 - Tool Observation | loss_mask=0]
+[Search Results]
+- doc_id: wiki_qwen25 | title: Qwen2.5 | snippet: Qwen2.5 is a family of large language models developed by Alibaba Cloud...
+
+[Turn 2 - Assistant | loss_mask=1]
+<think>Let me visit wiki_qwen25 to verify.</think><visit>wiki_qwen25</visit>
+
+[Turn 2 - Tool Observation | loss_mask=0]
+[Document Content]
+[wiki_qwen25] Qwen2.5
+Qwen2.5 is a family of large language models developed by Alibaba Cloud, released in sizes ranging from 0.5B to 72B parameters.
+
+[Turn 3 - Assistant | loss_mask=1]
+<evidence>Qwen2.5 is a family of large language models developed by Alibaba Cloud</evidence><answer>Alibaba Cloud</answer>
+```
+
+**奖励计算与梯度掩码输出**
+```json
+{
+  "em": 1.0,
+  "token_f1": 1.0,
+  "format_valid": true,
+  "evidence_supported": true,
+  "prm_lite_reward": 1.0,
+  "total_reward": 1.75,
+  "assistant_tokens_masked_in": 1,
+  "tool_tokens_masked_out": 0
+}
+```
+
+### 3. 训练动态曲线与评测对比图
+
+![训练动态曲线](assets/training_curves.png)
+
+![验证集评测对比](assets/eval_comparison.png)
+
+---
+
 ## 详细实验成果（HotpotQA 子集，`Qwen2.5-1.5B-Instruct`）
 
 在单张 24GB 显存 GPU 上基于 HotpotQA（`400` 训练题 / `100` 固定验证题 / `4,924` 维基段落语料库 / `150` 条 SFT 轨迹）完成全流程实测：
